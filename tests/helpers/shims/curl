@@ -3,7 +3,7 @@
 #   URL STATUS CONTENT-TYPE FIXTURE CURL-EXIT [REDIRECT-URL]
 # "-" means empty; a FIXTURE starting with "/" is an absolute path. Repeated lines for one URL are served in order (retries).
 set -euo pipefail
-out= url= maxsize=
+out='' url='' maxsize=''
 while (($# > 0)); do
 	case $1 in
 	--output) out=$2; shift ;;
