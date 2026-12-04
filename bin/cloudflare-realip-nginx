@@ -47,13 +47,13 @@ readonly -a CFG_KEYS=(
 declare -A CFG=(
 	[CFRN_OUTPUT]=/etc/nginx/conf.d/cloudflare-realip.conf
 	[CFRN_STATE_DIR]=/var/lib/cloudflare-realip-nginx
-	[CFRN_STAGING_DIR]=
+	[CFRN_STAGING_DIR]=''
 	[CFRN_URL_V4]=https://www.cloudflare.com/ips-v4
 	[CFRN_URL_V6]=https://www.cloudflare.com/ips-v6
 	[CFRN_PIN_HOST]=yes
 	[CFRN_HEADER]=CF-Connecting-IP
 	[CFRN_RECURSIVE]=no
-	[CFRN_EXTRA_TRUSTED]=
+	[CFRN_EXTRA_TRUSTED]=''
 	[CFRN_MIN_COUNT_V4]=10
 	[CFRN_MIN_COUNT_V6]=3
 	[CFRN_MAX_COUNT]=200
@@ -66,9 +66,9 @@ declare -A CFG=(
 	[CFRN_RETRY_DELAY]=2
 	[CFRN_MAX_BODY_BYTES]=65536
 	[CFRN_NGINX]=nginx
-	[CFRN_TEST_COMMAND]=
-	[CFRN_DUMP_COMMAND]=
-	[CFRN_RELOAD_COMMAND]=
+	[CFRN_TEST_COMMAND]=''
+	[CFRN_DUMP_COMMAND]=''
+	[CFRN_RELOAD_COMMAND]=''
 	[CFRN_SERVICE_NAME]=nginx
 	[CFRN_SERVICE_MANAGER]=auto
 	[CFRN_PID_FILE]=/run/nginx.pid
@@ -77,7 +77,7 @@ declare -A CFG=(
 	[CFRN_HOLD_DAYS]=7
 	[CFRN_SYSLOG]=yes
 	[CFRN_SYSLOG_TAG]=cloudflare-realip-nginx
-	[CFRN_METRICS_DIR]=
+	[CFRN_METRICS_DIR]=''
 )
 
 # Values captured from the environment before anything else runs.
@@ -102,9 +102,9 @@ INFO_TO_STDERR=0
 declare -A FLAG_VAL=()
 declare -a FLAG_EXTRA=()
 
-OUTPUT= OUTPUT_DIR= STATE_DIR= STAGING_DIR= URL_V4= URL_V6= HEADER=
+OUTPUT='' OUTPUT_DIR='' STATE_DIR='' STAGING_DIR='' URL_V4='' URL_V6='' HEADER=''
 declare -a EXTRAS=() TEST_CMD=() DUMP_CMD=() RELOAD_CMD=() HELPER=()
-NGINX_BIN= SERVICE_MANAGER= IS_ROOT=0
+NGINX_BIN='' SERVICE_MANAGER='' IS_ROOT=0
 NOW=0
 
 WORKDIR=
@@ -631,7 +631,7 @@ parse_extras() {
 # IP_ERR and returns 1 (syntax) or 2 (host bits set).
 # ---------------------------------------------------------------------------
 
-IP_CANON= IP_PREFIX=0 IP_KEY= IP_INT=0 IP_ERR=
+IP_CANON='' IP_PREFIX=0 IP_KEY='' IP_INT=0 IP_ERR=''
 declare -a IP_GROUPS=()
 
 parse_v4() {
@@ -766,7 +766,7 @@ parse_v6() {
 # the longest run of two or more zero groups (the first on a tie) as "::".
 V6_TEXT=
 v6_text() {
-	local i best_start=-1 best_len=0 cur_start=-1 cur_len=0 out= hex
+	local i best_start=-1 best_len=0 cur_start=-1 cur_len=0 out='' hex
 	for ((i = 0; i < 8; i++)); do
 		if ((IP_GROUPS[i] == 0)); then
 			if ((cur_start < 0)); then
@@ -806,7 +806,7 @@ v4_overlap() { # int1 p1 int2 p2
 		return 0
 	fi
 	mask=$(((0xffffffff << (32 - m)) & 0xffffffff))
-	(((($1 & mask) == ($3 & mask))))
+	((($1 & mask) == ($3 & mask)))
 }
 
 v6_overlap() { # "g0..g7" p1 "g0..g7" p2
@@ -864,17 +864,17 @@ load_reserved() {
 
 # Validate one entry from a fetched list. Family is 4 or 6.
 check_entry() {
-	local fam=$1 raw=$2 i floor
-	if [[ $fam == 4 && $raw == *:* ]]; then
+	local fam=$1 entry=$2 i floor
+	if [[ $fam == 4 && $entry == *:* ]]; then
 		IP_ERR="IPv6 entry in the IPv4 list"
 		return 1
 	fi
-	if [[ $fam == 6 && $raw =~ ^[0-9.]+(/[0-9]*)?$ ]]; then
+	if [[ $fam == 6 && $entry =~ ^[0-9.]+(/[0-9]*)?$ ]]; then
 		IP_ERR="IPv4 entry in the IPv6 list"
 		return 1
 	fi
 	if [[ $fam == 4 ]]; then
-		parse_v4 "$raw" || return 1
+		parse_v4 "$entry" || return 1
 		if ((IP_PREFIX == 0)); then
 			IP_ERR="the default route is never trusted"
 			return 1
@@ -887,7 +887,7 @@ check_entry() {
 		done
 		floor=${CFG[CFRN_MIN_PREFIX_V4]}
 	else
-		parse_v6 "$raw" || return 1
+		parse_v6 "$entry" || return 1
 		if ((IP_PREFIX == 0)); then
 			IP_ERR="the default route is never trusted"
 			return 1
@@ -1302,6 +1302,9 @@ write_metrics() {
 ensure_state_dir() {
 	if [[ ! -d $STATE_DIR ]]; then
 		if [[ $IS_ROOT == 1 ]]; then
+			# Only the state directory itself needs 0750; any parent created here
+			# keeps the umask default, which is what -m with -p gives.
+			# shellcheck disable=SC2174
 			mkdir -p -m 0750 -- "$STATE_DIR" || die "$EX_CONFIG" "cannot create state directory $STATE_DIR"
 		else
 			die "$EX_CONFIG" "state directory $STATE_DIR does not exist; run install.sh or create it for this user"

@@ -173,7 +173,7 @@ do_install() {
 		CHANGED=1
 	fi
 
-	local units_changed=0 cron_src= cron_dest= cron_mode=
+	local units_changed=0 cron_src='' cron_dest='' cron_mode=''
 	if [[ $mode == systemd ]]; then
 		local before=$CHANGED
 		CHANGED=0
