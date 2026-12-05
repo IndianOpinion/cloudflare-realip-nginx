@@ -31,7 +31,10 @@ CFRN_SERVICE_MANAGER=systemd
 CFRN_RETRY_DELAY=0
 CONFIG
 	export NGINX_DUMP="# configuration file $OUT:"
-	unset FAKE_UID SUDO_DENY SUDO_LIST_RC MKTEMP_FAIL_MATCH CURL_IGNORE_MAXSIZE
+	# Tests run as root unless they set FAKE_UID themselves, whatever user
+	# runs the suite (a CI runner is not root).
+	export FAKE_UID=0
+	unset SUDO_DENY SUDO_LIST_RC MKTEMP_FAIL_MATCH CURL_IGNORE_MAXSIZE
 	unset NGINX_CANDIDATE_RC NGINX_FULL_RC NGINX_RELOAD_RC SYSTEMCTL_RELOAD_RC SYSTEMCTL_ACTIVE_RC
 	unset https_proxy no_proxy
 	serve_ok

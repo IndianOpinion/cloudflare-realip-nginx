@@ -270,7 +270,7 @@ A rollback holds scheduled runs (they log `held after rollback` and exit 0 witho
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The CI workflows are parked in `ci-pending/` until an account with the GitHub `workflow` scope moves them: `git mv ci-pending/*.yml .github/workflows/`, then delete `ci-pending/`.
+See [CONTRIBUTING.md](CONTRIBUTING.md). CI runs `.github/workflows/ci.yml` on every push and pull request, and `.github/workflows/live.yml` checks Cloudflare's real lists once a week.
 
 ## Licence
 

@@ -27,6 +27,18 @@ README="$REPO_ROOT/README.md"
 }
 
 @test "repo: no em dashes anywhere" {
-	run grep -rIl $'\xe2\x80\x94' "$REPO_ROOT" --exclude-dir=.git
-	[ "$status" -eq 1 ]
+	# find and grep -q only, so busybox (Alpine) runs it the same as GNU.
+	local f rc
+	local -a hits=()
+	while IFS= read -r -d '' f; do
+		rc=0
+		grep -q $'\xe2\x80\x94' "$f" || rc=$?
+		if ((rc > 1)); then
+			echo "grep failed on $f"
+			return 1
+		fi
+		((rc == 1)) || hits+=("$f")
+	done < <(find "$REPO_ROOT" -name .git -prune -o -type f -print0)
+	printf '%s\n' "${hits[@]+"${hits[@]}"}"
+	[ "${#hits[@]}" -eq 0 ]
 }

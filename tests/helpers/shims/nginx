@@ -6,7 +6,7 @@
 #   NGINX_DUMP / NGINX_DUMP_RC                -T
 #   NGINX_RELOAD_RC                           -s reload
 set -euo pipefail
-# shellcheck source=_seq.bash
+# shellcheck source=tests/helpers/shims/_seq.bash
 . "$(dirname "$0")/_seq.bash"
 printf 'nginx %s\n' "$*" >>"$SHIM_DIR/calls.log"
 args=" $* "

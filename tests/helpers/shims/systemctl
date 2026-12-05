@@ -3,7 +3,7 @@
 #   SYSTEMCTL_ACTIVE_RC (is-active), SYSTEMCTL_RELOAD_RC (reload, a list),
 #   SYSTEMCTL_ENABLED_RC (is-enabled). Everything else succeeds.
 set -euo pipefail
-# shellcheck source=_seq.bash
+# shellcheck source=tests/helpers/shims/_seq.bash
 . "$(dirname "$0")/_seq.bash"
 printf 'systemctl %s\n' "$*" >>"$SHIM_DIR/calls.log"
 case ${1:-} in
